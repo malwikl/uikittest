@@ -30,3 +30,20 @@ Physical iPhone Safari / VoiceOver, actual touch scrolling and OS overscroll,
 large text, reduced-transparency/motion settings, and unsupported-browser checks.
 The narrow frame is not a physical-device validation. CSS blur approximates glass;
 it is not Apple's native Liquid Glass material.
+
+## Follow-up checks
+
+* Actual mouse dragging of reorder handles changes DOM order, emits `ui:reorder`,
+  animates neighboring rows with 200ms FLIP transitions, and leaves no placeholder.
+  The browser fixture intercepted persistence, so these checks did not change
+  the application's saved order.
+* Synthetic held-pointer check: CookIndex's long press enters sorting directly,
+  picks up the row, shows Done in the toolbar and does not open the actions menu.
+* Done is hidden outside sorting. Handles precede navigation content on the left.
+* Dense rows measure 44px; separator insets measure 16px on both sides.
+* Seven pure JavaScript policy tests cover direct-link fallback, Back with query/
+  scroll/app-state restoration, replaceState identity, duplicate URL branches,
+  cross-document traversal, external-link targets and non-object state payloads.
+
+Run `deno test --allow-read ui/navigation_test.js` in addition to the Go suite.
+The history mocks complement, but do not replace, browser traversal checks.

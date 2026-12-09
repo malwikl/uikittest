@@ -17,6 +17,9 @@
 }
 .ui-reorder-placeholder { box-sizing: border-box; border: 2px dashed var(--edge); border-radius: 1rem; background: var(--selected); }
 [data-reordering] .ui-swipeout-content { cursor: default; }
+.ui-list[data-reordering] :is(.ui-swipeout-actions, .ui-swipeout-forms) { display: none; }
+.ui-list[data-reordering] [data-swipeout-fallback] { cursor: default; }
+body[data-reorder-mode] [data-refresh-button] { display: none !important; }
 .ui-row-action-trigger:not(:focus-visible) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; border: 0; }
 .ui-row-action-menu > summary:focus-visible { display: block; padding: .75rem 1rem; }
 .ui-swipeout-forms > details.ui-row-action-menu[open] { padding: 0; }

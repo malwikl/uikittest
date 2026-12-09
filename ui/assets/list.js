@@ -58,15 +58,22 @@
     function edit(on) {
       if (on && !list.hasAttribute("data-reorderable")) return;
       list.toggleAttribute("data-reordering", on);
+      document.body.toggleAttribute("data-reorder-mode", !!document.querySelector("[data-reorderable][data-reordering]"));
       for (const handle of list.querySelectorAll("[data-reorder-handle]")) handle.hidden = !on;
+      for (const link of list.querySelectorAll("[data-swipeout-fallback]")) {
+        if (on) link.setAttribute("aria-disabled", "true");
+        else link.removeAttribute("aria-disabled");
+      }
       for (const done of document.querySelectorAll("[data-reorder-done]")) {
         if (done.dataset.reorderDone === list.id) done.hidden = !on;
       }
+      list.dispatchEvent(new CustomEvent("ui:reorder-mode", {bubbles: true, detail: {editing: on, list}}));
     }
     function actions(row, fromPress = false) {
       const point = origin;
       clearPress();
       blockedRow = row;
+      if (list.hasAttribute("data-reordering") && !fromPress) return;
       if (fromPress && list.dataset.longpress === "reorder" && list.hasAttribute("data-reorderable")) {
         row.dispatchEvent(new Event("ui:row-actions"));
         edit(true);
@@ -83,6 +90,9 @@
       if (before.every((row, i) => row === after[i])) return;
       busy = true;
       list.setAttribute("aria-busy", "true");
+      for (const done of document.querySelectorAll("[data-reorder-done]")) {
+        if (done.dataset.reorderDone === list.id) done.disabled = true;
+      }
       let response;
       const event = new CustomEvent("ui:reorder", {bubbles: true, cancelable: true, detail: {
         ids: after.map(row => row.dataset.rowId), previousIds: before.map(row => row.dataset.rowId),
@@ -102,6 +112,9 @@
       } finally {
         busy = false;
         list.removeAttribute("aria-busy");
+        for (const done of document.querySelectorAll("[data-reorder-done]")) {
+          if (done.dataset.reorderDone === list.id) done.disabled = false;
+        }
       }
     }
     list.addEventListener("pointerdown", event => {
@@ -158,6 +171,10 @@
       event.target.closest("[data-row-id]")?.querySelector("[data-reorder-handle]")?.focus();
     });
     list.addEventListener("click", event => {
+      if (list.hasAttribute("data-reordering") && event.target.closest("[data-swipeout-fallback]")) {
+        event.preventDefault();
+        return;
+      }
       if (!blockedRow || !event.isTrusted || !blockedRow.contains(event.target) || !event.target.closest(".ui-swipeout-content")) return;
       blockedRow = null;
       event.preventDefault();

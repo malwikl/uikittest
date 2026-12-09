@@ -27,6 +27,21 @@ Applications supply tabs, destinations, actions, Back, Section and Depth.
 JavaScript does not inspect application path names. Missing transition context
 uses a neutral fade. Native links and browser history remain authoritative.
 
+Back controls use `data-ui-back` (or `Link.Back`). A bounded session stack
+tracks actual history-entry identities, URLs, query strings, focus IDs and
+document scroll positions. `pushState` creates an entry; `replaceState` keeps
+its identity. Browser Back/Forward, reloads and bfcache traversal retain the
+stack. Direct links without an in-app predecessor use the supplied fallback
+URL rather than navigating out of the app. Fragment consumers should update
+history before replacing their outgoing DOM, then dispatch `ui:view-ready`
+after a history traversal's replacement DOM is ready. Embedded previews do
+not write to their parent tab's stack.
+
+All external HTTP(S) links open in a new tab with `noopener noreferrer`,
+including dynamically inserted or updated links. Same-origin navigation,
+`mailto:` and `tel:` stay native. Applications should still render explicit
+safe target/rel attributes on external links if non-JavaScript support is needed.
+
 `Page.DestinationGroups` optionally replaces the flat `Page.Destinations` list:
 
 ```go
@@ -73,11 +88,99 @@ invokes the same action as tapping the revealed button. For destructive
 operations, target a confirmation, not a deletion form or submit button.
 Swiping does not itself submit forms. Applications supply labels and own
 confirmation and persistence. Customize `--swipeout-width` for action labels.
+Use `data-swipeout-side="left"` for actions revealed by dragging right;
+the default is the right side, revealed by dragging left. Both sides can
+coexist on one row. Each panel starts `aria-hidden="true" inert`; the controller
+exposes only the revealed panel. ArrowLeft/ArrowRight on the fallback link
+also reveal actions; Escape closes them.
+
+For icon-only actions use `ui-swipeout-icon-action`, an SVG rendered by `icon`,
+and explicit `aria-label` and `title`. Text buttons and native links work too:
+
+```html
+<div class="ui-swipeout-actions" data-swipeout-actions
+     data-swipeout-side="left" aria-hidden="true" inert>
+  <button type="button" class="ui-swipeout-icon-action"
+          data-swipeout-target="[data-action='edit']"
+          aria-label="Edit item" title="Edit item">
+    <svg class="icon" aria-hidden="true"><use href="/ui/icons.svg#edit"></use></svg>
+  </button>
+</div>
+```
+
 Only one row is revealed at a time; Escape and outside taps close it. Mouse
 and touch use the same pointer-following interaction. The inset pill buttons,
 10px gaps, rounded active row, and expanding destructive action are inspired by
 [Framework7's iOS swipeout](https://framework7.io/docs/swipeout); there is no
 Framework7 dependency. The red is darkened for white-label contrast.
+
+### Lists, long press, density and reordering
+
+Use `ui-list` on a list and stable `data-row-id` values on its direct rows.
+`ui-row-navigation` adds a trailing navigation chevron (mirrored in RTL).
+Separators use `--cell-inset` on both sides. `Page.Compact`, `UI.setCompact`
+or a list's `data-density="dense"` reduce rows to 44px without shrinking
+interactive targets. Compact preference storage belongs to the application;
+CookIndex exposes it in Settings, not as an inline cookbook-list toggle.
+
+Long-press (500ms), right-click or ContextMenu/Shift+F10 can open a row's
+`details[data-row-actions-menu][data-ui-popover]` alternative actions.
+Give its summary `ui-row-action-trigger` to reveal it on keyboard focus
+without requiring a permanent ellipsis. Movement cancels long press so it
+doesn't compete with scrolling or swiping.
+
+Opt into sorting with `data-reorderable`. Put a native button marked
+`data-reorder-handle hidden` on the **left** of the row and a
+`data-reorder-start` button in its actions menu. A `data-reorder-done="list-id"`
+button belongs in the application's action bar: it is hidden outside sorting
+mode. `data-longpress="reorder"` starts sorting and picks up the pressed row
+directly instead of opening the actions menu (CookIndex uses this).
+
+Dragging shows the actual picked-up row, a placeholder, animated neighboring
+rows and an animated drop. Keyboard handles support ArrowUp/ArrowDown/Home/End.
+Pointer cancellation/Escape cancels a drag. Reduced motion disables displacement
+animations but retains the placeholder and picked-up styling.
+
+Sorting is an exclusive action mode: the shared toolbar hides all controls
+except its Done button, and rows hide their swipe/context actions and disable
+navigation. `ui:reorder-mode` announces mode changes. Leaving sorting restores
+the normal controls without resetting their application state.
+
+Persist with a synchronous response to the bubbling `ui:reorder` event:
+
+```js
+document.addEventListener("ui:reorder", event => {
+  event.detail.respondWith(saveOrder(event.detail.ids)); // Promise
+});
+```
+
+`previousIds` is available too. While pending, further reordering is blocked.
+Failure restores the previous DOM order and announces `data-reorder-error`
+through the element whose ID is `data-reorder-status`; success announces
+`data-reorder-saved`. With no handler, order changes are in-memory only.
+CookIndex supplies a transactional backend and optional position migration.
+
+### Adaptive toolbar and inline search
+
+`data-ui-toolbar` enhances the shared toolbar. Search stays on the same row
+and expands in its existing slot. The title truncates, then visually hides
+while the semantic page heading remains available. A measured temporary
+overflow moves actual controls, retaining native forms and their listeners.
+
+`Link.Key`, `OverflowPriority` (higher stays visible longer), `Priority` (100)
+and `NeverOverflow` configure links. Custom controls can use
+`data-toolbar-key`, `data-toolbar-priority` and `data-toolbar-never-overflow`.
+Leading contextual controls opt in with `data-toolbar-overflowable`; primary
+navigation controls stay in place. Overflow preserves original action order.
+`data-toolbar-status` keeps a running-state label visible on More when the
+corresponding control is overflowed. CookIndex uses this for its timer.
+
+Resize/font loading recalculates fit without moving the search input.
+An already-open overflowed submenu is not reparented on every status update.
+Focus transfers to a predictable trigger if its control must move into a
+closed overflow. Escape closes search and returns focus without clearing
+the query. The shared fields stylesheet keeps all focus/error outlines inset
+on the control itself; `ui-field-stack` and `ui-field-grid` provide label gaps.
 
 ### Modal confirmations
 

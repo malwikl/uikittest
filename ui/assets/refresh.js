@@ -14,7 +14,7 @@
       root.style.removeProperty("--refresh-distance");
     }
     async function refresh() {
-      if (busy) return;
+      if (busy || document.body.hasAttribute("data-reorder-mode")) return;
       busy = true;
       start = null;
       root.classList.remove("ui-refresh-pulling", "ui-refresh-ready");
@@ -51,7 +51,7 @@
     }
     button.addEventListener("click", refresh);
     root.addEventListener("touchstart", (event) => {
-      if (busy) return;
+      if (busy || document.body.hasAttribute("data-reorder-mode")) return;
       reset();
       if (event.touches.length !== 1 || window.scrollY > 0 ||
           event.target.closest("dialog, input, textarea, select, [contenteditable], [data-refresh-ignore]")) return;

@@ -35,6 +35,7 @@
       if (event.target.closest(".ui-swipeout-content")) event.preventDefault();
     });
     row.addEventListener("pointerdown", event => {
+      if (row.closest("[data-reordering]")) return;
       if (event.isPrimary === false) { start = null; return; }
       if (event.button !== 0 || event.target.closest("dialog, details, button, input, select, [data-reorder-handle]")) return;
       start = {x: event.clientX, y: event.clientY,
@@ -86,6 +87,7 @@
       event.stopPropagation();
     }, true);
     row.addEventListener("keydown", event => {
+      if (row.closest("[data-reordering]")) return;
       if (event.target !== row.querySelector("[data-swipeout-fallback]") || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const side = event.key === "ArrowRight" ? "left" : event.key === "ArrowLeft" ? "right" : null;
       if (!side || !panelFor(side)) return;

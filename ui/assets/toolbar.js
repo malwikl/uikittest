@@ -8,6 +8,12 @@
     const overflow = actions?.querySelector(":scope > [data-toolbar-overflow]");
     const menu = overflow?.querySelector("[data-toolbar-overflow-items]");
     if (!actions || !overflow || !menu) continue;
+    // Keep keyboard order aligned with the visual Search → actions order.
+    if (search && actions.nextElementSibling === search) {
+      const focused = document.activeElement;
+      actions.before(search);
+      if (search.contains(focused)) focused.focus({preventScroll: true});
+    }
     const more = overflow.querySelector("summary");
     const label = more.getAttribute("aria-label");
     const status = document.createElement("output");
@@ -22,6 +28,13 @@
     let frame;
     function fit() {
       frame = undefined;
+      if (toolbar.hasAttribute("data-reorder-mode")) {
+        for (const {node} of items) if (node.matches("details[open]")) node.open = false;
+        overflow.open = false;
+        overflow.hidden = true;
+        toolbar.removeAttribute("data-title-hidden");
+        return;
+      }
       const focused = document.activeElement;
       // Measure home controls in place. Never reparent an open submenu just to measure.
       const style = getComputedStyle(toolbar), font = parseFloat(style.fontSize), gap = parseFloat(style.columnGap) || 8;
@@ -84,6 +97,10 @@
     }).observe(actions, {subtree: true, attributes: true,
       attributeFilter: ["data-toolbar-status", "data-toolbar-priority", "hidden"]});
     search?.addEventListener("toggle", schedule);
+    document.addEventListener("ui:reorder-mode", () => {
+      toolbar.toggleAttribute("data-reorder-mode", !!document.querySelector("[data-reorderable][data-reordering]"));
+      schedule();
+    });
     addEventListener("resize", schedule, {passive: true});
     document.fonts?.ready.then(schedule);
     document.fonts?.addEventListener("loadingdone", schedule);

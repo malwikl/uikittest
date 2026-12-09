@@ -2,11 +2,13 @@
 
 Status: proposal, not an implementation specification or a claim of Apple endorsement. Adapt to the existing framework and validate against current Apple Human Interface Guidelines.
 
-Implemented locally: reusable swipeouts with opt-in full-swipe confirmation,
-native modal confirmation enhancement, opt-in document pull-to-refresh, and
-glass-styled corner-anchored overlays. See `framework.md` for the contracts.
-Source assets are maintained in `ui/assets/` and mirrored in CookIndex.
-Adaptive-header work below remains a separate delivery item.
+Implemented locally: bidirectional/icon swipeouts, opt-in full-swipe confirmation,
+native modal confirmation, pull-to-refresh, corner-anchored glass overlays,
+animated reordering with exclusive action mode, inset field outlines, and a
+measured single-row adaptive search/action toolbar. Shared navigation tracks
+history entries and opens external HTTP(S) links in safe new tabs.
+See `framework.md` for the contracts. Source assets are maintained in `ui/assets/`
+and mirrored in CookIndex. Browser/device acceptance below is still required.
 
 ## Goal and boundaries
 

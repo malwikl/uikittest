@@ -153,3 +153,11 @@ Deno.test("external HTTP links use safe new tabs; internal and protocol links st
   h.click(outside);
   assert(!outside.target, "changing a link back to internal left an external target");
 });
+
+Deno.test("non-object history payloads are not converted into framework objects", () => {
+  const h = harness();
+  h.context.history.replaceState(["application", "array"], "", "/list");
+  assert(Array.isArray(h.context.history.state), "array state was converted into an object");
+  h.context.history.replaceState("application-string", "", "/list");
+  assert(h.context.history.state === "application-string", "primitive state was overwritten");
+});

@@ -21,4 +21,6 @@
 .ui-toolbar-status:empty { display: none; }
 .toolbar[data-ui-toolbar] .ui-toolbar-overflow > summary { position: relative; }
 .ui-toolbar-overflow > summary .ui-toolbar-status { position: absolute; right: 0; top: -.5rem; padding: .1rem .3rem; border-radius: 1rem; background: var(--accent); color: var(--surface); }
+.toolbar[data-ui-toolbar][data-reorder-mode] > :is(.toolbar-leading, .search),
+.toolbar[data-ui-toolbar][data-reorder-mode] > .toolbar-actions > :not([data-reorder-done]) { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .toolbar[data-ui-toolbar] * { transition: none; } }
