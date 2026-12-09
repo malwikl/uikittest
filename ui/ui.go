@@ -14,41 +14,36 @@ import (
 //go:embed templates/*.html assets/*
 var files embed.FS
 
-var pages = template.Must(template.ParseFS(files, "templates/*.html"))
+var dataName = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+
+var pages = template.Must(template.New("page").Funcs(template.FuncMap{
+	"bodyData": func(name, value string) template.HTMLAttr {
+		if !dataName.MatchString(name) {
+			return ""
+		}
+		return template.HTMLAttr(`data-` + name + `="` + template.HTMLEscapeString(value) + `"`)
+	},
+}).ParseFS(files, "templates/*.html"))
 var assets, _ = fs.Sub(files, "assets")
 
 // Assets serves the files the shell expects under /ui/ after stripping that prefix.
 func Assets() http.Handler { return http.FileServer(http.FS(assets)) }
 
 type Link struct {
-	Class, AriaLabel, Title, KeyShortcuts              string
-	HideLabel, FullNavigation                          bool
+	ElementID                                          string
+	Hidden                                             bool
 	ID                                                 string
 	Badge                                              *Badge
 	Key                                                string
 	OverflowPriority                                   int
 	NeverOverflow, Back                                bool
 	Label, URL, Icon                                   string
+	Class                                              string
+	AriaLabel, Title, KeyShortcuts                     string
 	Active, Current, Priority, OpensForm, ClearsSearch bool
-	// Download requests a download. Ordinary links already use full navigation.
-	Download bool
+	Download, HideLabel, FullNavigation                bool
 }
 
-// Menu and the Page toolbar slots describe content, never view-specific positions.
-type Menu struct {
-	Label, Icon, Class string
-	Links              []Link
-}
-
-// NavigationGroup groups destinations without adding another panel surface.
-// Applications own titles, link order, URLs, and selection state.
-type NavigationGroup struct {
-	Title string
-	Links []Link
-}
-
-// Badge is application-owned attention state. Zero counts are hidden.
-// Label supplies a localized accessible description, including the exact count.
 type Badge struct {
 	Count     int
 	Attention bool
@@ -75,15 +70,11 @@ func (b Badge) Description() string {
 	return fmt.Sprintf("%d unread items", b.Count)
 }
 
-// Dialog is a progressively enhanced alert, action sheet, or short form sheet.
-// Applications own action URLs, hidden fields, labels, and persistence.
-// Custom sheet content can also use the documented data-ui-sheet markup.
 type Dialog struct {
 	ID, Kind, Trigger, Title, Message string
 	Actions                           []DialogAction
 	Form                              *Form
 }
-
 type DialogAction struct {
 	Label, Value, URL, Role string
 	Hidden                  map[string]string
@@ -100,8 +91,27 @@ func (d Dialog) Style() string {
 	}
 }
 
+type NavigationGroup struct {
+	Title string
+	Links []Link
+}
+
+// Menu presents application actions in a toolbar popup.
+type Menu struct {
+	Label, Icon, Class string
+	Links              []Link
+}
+
 type Command struct {
 	Label, URL, Value string
+}
+
+// Button describes a native button that may be used inside an application form.
+type Button struct {
+	ID                                                  string
+	Hidden                                              bool
+	Label, Icon, Class, Type, Name, Value, KeyShortcuts string
+	HideLabel, Disabled                                 bool
 }
 
 type Search struct {
@@ -128,7 +138,9 @@ func (r Refresh) Text(key string) string {
 
 type Field struct {
 	Name, Label, Value, Error, Hint       string
-	Placeholder                           string
+	RequiredLabel                         string
+	Placeholder, Accept                   string
+	KeyShortcuts                          string
 	Kind, Autocomplete, InputMode         string
 	Min, Max, Step                        string
 	MaxLength                             int
@@ -247,6 +259,13 @@ type Row struct {
 	Current                              bool
 }
 
+// Card is a linked list item with optional imagery, metadata and tags.
+type Card struct {
+	URL, Title, Language, Image, Description string
+	Meta, Tags                               []string
+	Current, Priority                        bool
+}
+
 type Detail struct {
 	Title, Subtitle, Body, Icon string
 	EditURL                     string
@@ -261,43 +280,50 @@ type Page struct {
 	ViewActions *ViewActions
 	Dialogs     []Dialog
 	// Language and Labels configure shell text; applications own translation.
-	Language string
-	Labels   Labels
+	Language                   string
+	Labels                     Labels
+	Theme, LanguageChoice      string
+	ThemeColor, DarkThemeColor string
+	Favicon                    string
+	Meta                       map[string]string
+	EarlyScripts               []string
+	BodyData                   map[string]string
 	// Section and Depth describe navigation without interpreting application URLs.
 	Section string
 	Depth   int
 	// Content is the name of an application template registered with NewRenderer.
 	Content, Toolbar                               string
-	LeadingMenus, ToolbarMenus                     []Menu
-	ToolbarLinks                                   []Link
-	DestinationSelection                           *Selection
 	Data                                           any
 	Scripts                                        []string
+	Stylesheets                                    []string
 	App, Title, Heading, Back, Manifest, TouchIcon string
 	// TitleSubtitle is optional context shared by the expanded and compact titles.
 	TitleSubtitle                         string
 	Script                                string
 	Background                            string
 	Tabs, Destinations, Segments, Actions []Link
-	// DestinationGroups takes precedence over the legacy flat Destinations list.
-	DestinationGroups []NavigationGroup
-	Search            *Search
-	Refresh           *Refresh
-	Rows              []Row
-	Detail            *Detail
-	Form              *Form
-	Settings          []SettingsGroup
-	Forms             []Form
-	Opaque            bool
-	MoreTranslucent   bool
-	HideTabLabels     bool
-	Compact           bool
-	Accent            string
-	Empty, Notice     string
-	SegmentLabel      string
-	EmptyLink         *Link
-	NoticeCommand     *Command
-	Main, OpenForm    bool
+	DestinationGroups                     []NavigationGroup
+	DestinationSelection                  *Selection
+	LeadingMenus, ToolbarMenus            []Menu
+	ToolbarLinks                          []Link
+	Search                                *Search
+	Refresh                               *Refresh
+	Rows                                  []Row
+	Detail                                *Detail
+	Form                                  *Form
+	Settings                              []SettingsGroup
+	Forms                                 []Form
+	Opaque                                bool
+	Offline, OfflineHome                  bool
+	MoreTranslucent                       bool
+	HideTabLabels                         bool
+	Compact                               bool
+	Accent                                string
+	Empty, Notice                         string
+	SegmentLabel                          string
+	EmptyLink                             *Link
+	NoticeCommand                         *Command
+	Main, OpenForm                        bool
 	// Narrow constrains title/content; the shared header rail is independent.
 	Narrow bool
 	// CompactTitle starts with a centered toolbar title instead of a large title.
@@ -329,7 +355,7 @@ func NewRenderer(application *template.Template) (*Renderer, error) {
 	return NewRendererWithFuncs(application, nil)
 }
 
-// NewRendererWithFuncs registers helpers used by application content/action slots.
+// NewRendererWithFuncs makes application template functions available during rendering.
 func NewRendererWithFuncs(application *template.Template, funcs template.FuncMap) (*Renderer, error) {
 	t, err := pages.Clone()
 	if err != nil {
@@ -368,18 +394,16 @@ func (r *Renderer) RenderTemplate(w io.Writer, name string, data any) error {
 }
 
 func (r *Renderer) Render(w http.ResponseWriter, p Page) error {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	return r.WritePage(w, p)
+}
+
+// WritePage renders a complete page to a writer.
+func (r *Renderer) WritePage(w io.Writer, p Page) error {
 	p = p.withViewActions()
 	t, err := r.templates.Clone()
 	if err != nil {
 		return err
-	}
-	if p.Toolbar != "" {
-		if t.Lookup(p.Toolbar) == nil || !regexp.MustCompile(`^[A-Za-z0-9_./-]+$`).MatchString(p.Toolbar) {
-			return fmt.Errorf("ui: invalid toolbar template %q", p.Toolbar)
-		}
-		if _, err := t.Parse(`{{define "toolbar-extra"}}{{template "` + p.Toolbar + `" .}}{{end}}`); err != nil {
-			return err
-		}
 	}
 	if p.Content != "" {
 		if t.Lookup(p.Content) == nil {
@@ -392,7 +416,17 @@ func (r *Renderer) Render(w http.ResponseWriter, p Page) error {
 			return err
 		}
 	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if p.Toolbar != "" {
+		if t.Lookup(p.Toolbar) == nil {
+			return fmt.Errorf("ui: unknown toolbar template %q", p.Toolbar)
+		}
+		if !regexp.MustCompile(`^[A-Za-z0-9_./-]+$`).MatchString(p.Toolbar) {
+			return fmt.Errorf("ui: invalid toolbar template name")
+		}
+		if _, err := t.Parse(`{{define "toolbar-extra"}}{{template "` + p.Toolbar + `" .}}{{end}}`); err != nil {
+			return err
+		}
+	}
 	return t.ExecuteTemplate(w, "page", p)
 }
 

@@ -32,3 +32,14 @@
   </article>{{end}}
 </div>
 {{end}}
+
+{{define "component-gallery"}}
+<section aria-labelledby="gallery-list-title">
+  <h2 id="gallery-list-title">Lists</h2>
+  <div class="ui-list-filters" data-gallery-filters role="group" aria-label="Filter places"></div>
+  <div class="ui-list-header"><button type="button" data-gallery-reset>Restore examples</button></div>
+  <div data-gallery-list></div>
+  <p data-gallery-feedback role="status"></p>
+</section>
+{{range .Forms}}<section class="standalone-form">{{template "form" .}}</section>{{end}}
+{{end}}

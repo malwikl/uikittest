@@ -1,4 +1,4 @@
-{{define "tab-link"}}<a href="{{.URL}}" data-ui-tab="{{.ID}}" {{if .Current}}aria-current="page"{{end}} {{if .Active}}class="selected"{{end}}><span class="ui-tab-icon">{{template "icon" .Icon}}{{with .Badge}}{{if .Visible}}<span class="ui-tab-badge" aria-hidden="true">{{.Text}}</span>{{end}}{{end}}</span><span class="ui-tab-label">{{.Label}}</span><span class="sr-only" data-ui-badge-label>{{with .Badge}}{{if .Visible}}, {{.Description}}{{end}}{{end}}</span></a>{{end}}
+{{define "tab-link"}}<a href="{{.URL}}" data-ui-tab="{{.ID}}" {{with .ElementID}}id="{{.}}"{{end}} {{if .Hidden}}hidden{{end}} {{if .Current}}aria-current="page"{{end}} {{if .Active}}class="selected"{{end}}><span class="ui-tab-icon">{{template "icon" .Icon}}{{with .Badge}}{{if .Visible}}<span class="ui-tab-badge" aria-hidden="true">{{.Text}}</span>{{end}}{{end}}</span><span class="ui-tab-label">{{.Label}}</span><span class="sr-only" data-ui-badge-label>{{with .Badge}}{{if .Visible}}, {{.Description}}{{end}}{{end}}</span></a>{{end}}
 
 {{define "dialog"}}
 <details data-ui-dialog {{if eq .Kind "sheet"}}data-ui-sheet-disclosure{{end}}>

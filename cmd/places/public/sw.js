@@ -1,11 +1,11 @@
 const prefix = "saved-places-public-";
-const cacheName = `${prefix}v31`;
+const cacheName = `${prefix}v32`;
 const publicDetails = new Set(["cedar-park", "corner-cafe", "river-gallery"]);
 const assets = new Set([
   "/ui/app.css", "/ui/app.js", "/ui/navigation.js", "/ui/navigation.css", "/ui/icons.svg", "/pwa.js",
   "/ui/swipeout.css", "/ui/swipeout.js", "/ui/dialog.css", "/ui/dialog.js", "/ui/refresh.css", "/ui/refresh.js",
   "/ui/overlay.css", "/ui/overlay.js",
-  "/ui/list.css", "/ui/list.js", "/ui/fields.css", "/ui/toolbar.css", "/ui/toolbar.js",
+  "/ui/list.css", "/ui/list.js", "/ui/list-components.js", "/ui/fields.css", "/ui/toolbar.css", "/ui/toolbar.js",
   "/manifest.webmanifest", "/nature.jpg", "/icon.svg", "/icon-180.png", "/icon-192.png", "/icon-512.png",
 ]);
 const snapshots = ["home", "explore", "settings", "failed", "unavailable", ...publicDetails]

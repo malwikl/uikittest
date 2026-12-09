@@ -3,7 +3,7 @@ package main
 import (
 	"net/http"
 
-	"localpwa/ui"
+	"github.com/malwikl/uikittest/ui"
 )
 
 func materialValue(s state) string {
@@ -61,6 +61,8 @@ func (a app) components(w http.ResponseWriter, r *http.Request) {
 	p := shell(a.store.snapshot(), browse{section: "settings"}, "", false)
 	p.Title, p.Back = "Components", "/settings"
 	p.CompactTitle = true
+	p.Content = "component-gallery"
+	p.Scripts = append(p.Scripts, "/gallery.js")
 	p.Notice = "Interactive examples only. Nothing here is saved or uploaded. Password and attachment infrastructure is intentionally not included."
 	p.Dialogs = []ui.Dialog{
 		{ID: "gallery-delete", Trigger: "Deletion confirmation", Title: "Delete example cookbook?", Message: "This is a preview. No cookbook or recipe will be deleted.", Actions: []ui.DialogAction{

@@ -1,7 +1,7 @@
 # Shared interaction checks
 
 The reusable implementations live in `ui/assets/{swipeout,dialog,refresh,overlay}.{js,css}`.
-CookIndex uses matching copies in `internal/ui/assets`; the refresh-control
+CookIndex uses the versioned UIKitTest Go module; the refresh-control
 template is shared too. These are currently uncommitted local sources rather
 than a versioned framework release.
 

@@ -17,7 +17,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"localpwa/ui"
+	"github.com/malwikl/uikittest/ui"
 )
 
 //go:embed public/*
@@ -581,7 +581,7 @@ func main() {
 		log.Fatal(err)
 	}
 	static := http.FileServer(http.FS(publicFiles))
-	for _, name := range []string{"pwa.js", "sw.js", "manifest.webmanifest", "nature.jpg", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"} {
+	for _, name := range []string{"gallery.js", "pwa.js", "sw.js", "manifest.webmanifest", "nature.jpg", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"} {
 		mux.Handle("GET /"+name, static)
 	}
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

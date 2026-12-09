@@ -364,7 +364,7 @@ Only one refresh runs at a time. `preventDefault()` without `respondWith`
 cancels the reload. Apps retain ownership of fetching, caching, and offline policy.
 
 These controls are authored in `uikittest/ui`; their assets and refresh template
-are mirrored unchanged in CookIndex's `internal/ui`. App-specific cookbook
+are shipped as part of the versioned Go module used by CookIndex. App-specific cookbook
 templates, database operations, translations and service-worker caches are not
 framework code. Both repositories currently have uncommitted source, so no
 stable source revision is available yet.

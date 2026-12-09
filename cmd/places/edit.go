@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"localpwa/ui"
+	"github.com/malwikl/uikittest/ui"
 )
 
 func rvalues(b browse) url.Values {

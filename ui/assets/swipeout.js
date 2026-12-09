@@ -21,9 +21,12 @@
     if (active) openRow = row;
     else if (openRow === row) openRow = null;
   }
-  for (const row of document.querySelectorAll("[data-swipeout]")) {
+  const bound = new WeakSet();
+  function bind(row) {
+    if (bound.has(row)) return;
     const actions = panels(row);
-    if (!actions.length) continue;
+    if (!actions.length) return;
+    bound.add(row);
     const panelFor = side => actions.find(panel => sideOf(panel) === side);
     let start, suppressClick = false;
     function suppress() {
@@ -98,6 +101,13 @@
     for (const panel of actions) panel.addEventListener("click", event => {
       const button = event.target.closest("[data-swipeout-target]");
       setOpen(row);
+      const immediate = event.target.closest("[data-swipeout-immediate]");
+      if (immediate) {
+        const target = row.querySelector(immediate.dataset.swipeoutImmediate);
+        target?.focus({preventScroll: true});
+        target?.click();
+        return;
+      }
       if (!button) return;
       const target = row.querySelector(button.dataset.swipeoutTarget);
       if (!target) return;
@@ -110,6 +120,17 @@
       (target.matches("details") ? target.querySelector("summary") : target)?.focus();
     });
   }
+  function enhance(root) {
+    if (root.matches?.("[data-swipeout]")) bind(root);
+    root.querySelectorAll?.("[data-swipeout]").forEach(bind);
+  }
+  enhance(document);
+  new MutationObserver(records => {
+    if (openRow && !openRow.isConnected) openRow = null;
+    for (const record of records) {
+      for (const node of record.addedNodes) enhance(node);
+    }
+  }).observe(document.body, {childList: true, subtree: true});
   document.addEventListener("pointerdown", event => {
     if (openRow && !openRow.contains(event.target)) setOpen(openRow);
   });
