@@ -129,6 +129,7 @@
   }
   function prepare(dialog) {
     if (states.has(dialog)) return;
+    if (dialog.matches(".ui-confirmation")) dialog.setAttribute("role", "alertdialog");
     if (dialog.matches("[data-ui-sheet], .ui-sheet")) sheetLayout(dialog);
     const form = dialog.querySelector("form[data-editable]");
     const state = {trigger: null, form, baseline: form ? signature(form) : "", invalid: !!form?.querySelector("[data-error-summary]")};
