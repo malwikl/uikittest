@@ -1,0 +1,34 @@
+{{define "places-content"}}
+{{if .Dialogs}}<section class="settings-group" data-demo-badges>
+  <h2>Tab badges</h2>
+  <p>Preview badges on the Settings tab. These are example counts, not unread data.</p>
+  <div class="commands"><button type="button" data-demo-badge="0">Clear</button><button type="button" data-demo-badge="1">1</button><button type="button" data-demo-badge="99">99</button><button type="button" data-demo-badge="100">100</button><button type="button" data-demo-badge="attention">Attention</button></div>
+  <p role="status" data-demo-badge-status></p>
+</section><p role="status" data-demo-dialog-status></p>{{end}}
+{{template "settings" .Settings}}
+{{range .Forms}}<section class="standalone-form" {{if eq .ID "gallery"}}data-demo{{end}}>{{template "form" .}}{{if eq .ID "gallery"}}<noscript><p class="hint">Examples are not submitted. Enable JavaScript to try validation feedback.</p></noscript>{{end}}</section>{{end}}
+{{if and .Form .OpenForm}}<section class="standalone-form sheet-fallback">{{template "form" .Form}}</section>{{end}}
+<div class="content">
+  <div {{if not .Main}}class="detail-sidebar"{{end}}>
+    {{if .Segments}}<nav class="segments" aria-label="{{.SegmentLabel}}">{{range .Segments}}{{template "link" .}}{{end}}</nav>{{end}}
+    <section id="results" aria-label="{{if .Heading}}{{.Heading}}{{else}}Results{{end}}">
+      {{if .Heading}}<h2>{{.Heading}}</h2>{{end}}
+      {{if .Empty}}<p>{{.Empty}}</p>{{with .EmptyLink}}{{template "link" .}}{{end}}{{end}}
+      {{if .Rows}}<ul class="rows">{{range .Rows}}<li class="row">
+        {{if .URL}}<a class="row-body {{if .Current}}selected{{end}}" href="{{.URL}}" {{if .Current}}aria-current="page"{{end}}>{{else}}<div class="row-body">{{end}}
+        {{if .Icon}}<span class="thumbnail">{{template "icon" .Icon}}</span>{{end}}
+        <span><strong>{{.Title}}</strong><small>{{.Subtitle}}</small></span>
+        {{if .URL}}</a>{{else}}</div>{{end}}
+        {{if .Feedback}}<p class="message row-feedback" role="status">{{.Feedback}}</p>{{end}}
+        {{if .Commands}}<div class="commands">{{range .Commands}}{{template "command" .}}{{end}}</div>{{end}}
+      </li>{{end}}</ul>{{end}}
+    </section>
+  </div>
+  {{with .Detail}}<article class="detail">
+    {{if .Icon}}<span class="thumbnail">{{template "icon" .Icon}}</span>{{end}}
+    {{if ne .Title $.Title}}<h2>{{.Title}}</h2>{{end}}
+    <p class="subtitle">{{.Subtitle}}</p><p class="detail-body">{{.Body}}</p>
+    {{if .EditURL}}<a class="control" href="{{.EditURL}}">Edit Place</a>{{end}}
+  </article>{{end}}
+</div>
+{{end}}

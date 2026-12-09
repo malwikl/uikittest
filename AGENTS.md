@@ -1,0 +1,7 @@
+# Local Go PWA
+
+- Build with `go build ./...` and serve locally with `go run ./cmd/places`. Default to loopback; use a trusted HTTPS local-network origin for physical iPhone service-worker checks.
+- Keep generic HTML components, styles, icons, and progressive enhancement in `ui/`. Keep routes, data, persistence, the manifest, and offline policy in `cmd/places/`.
+- Main pages own search and page actions. Detail pages keep the hamburger and tab bar and offer Back to their parent.
+- Use Apple HIG as the reference for each component: [Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars), [Materials](https://developer.apple.com/design/human-interface-guidelines/materials), [Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars), [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields), [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables), [Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls), [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets), [Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles), and [Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback).
+- Extend the framework one control at a time when a workflow needs it.

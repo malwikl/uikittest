@@ -1,0 +1,24 @@
+.toolbar[data-ui-toolbar] { display: flex; flex-wrap: nowrap; gap: .5rem; }
+.toolbar[data-ui-toolbar] > .toolbar-leading { flex: none; order: 0; }
+.toolbar[data-ui-toolbar] > .toolbar-title { flex: 1 1 6rem; order: 1; min-width: 0; overflow: hidden; }
+.toolbar[data-ui-toolbar] > .toolbar-title > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toolbar[data-ui-toolbar] > .search { flex: 0 0 44px; order: 2; min-width: 0; }
+.toolbar[data-ui-toolbar] > .toolbar-actions { flex: none; order: 3; }
+.toolbar[data-ui-toolbar]:has(> .search[open]) > .toolbar-title { flex: 0 1 6rem; max-width: 25%; }
+.toolbar[data-ui-toolbar][data-title-hidden] > .toolbar-title,
+.toolbar[data-ui-toolbar][data-title-hidden]:has(> .search[open]) > .toolbar-title { flex: 0 0 0; width: 0; max-width: 0; }
+.toolbar[data-ui-toolbar] > .search[open] { flex: 1 1 12rem; min-width: 0; width: auto; }
+.toolbar[data-ui-toolbar] .search form { flex-wrap: nowrap; min-width: 0; margin: 0; }
+.toolbar[data-ui-toolbar] .search-field { flex: 1 1 0; min-width: 0; }
+.toolbar[data-ui-toolbar] .search-field input { width: 100%; min-width: 0; }
+.toolbar[data-ui-toolbar] .toolbar-actions { gap: .5rem; }
+.toolbar[data-ui-toolbar] .ui-toolbar-overflow[hidden] { display: none; }
+.ui-toolbar-overflow [data-toolbar-overflow-items] { list-style: none; margin: 0; }
+.ui-toolbar-overflow li > :is(a, button, details) { width: 100%; }
+.ui-toolbar-overflow li > details > summary { display: flex; justify-content: start; gap: .5rem; }
+.ui-toolbar-overflow li > details > summary .sr-only { position: static; width: auto; height: auto; clip-path: none; }
+.ui-toolbar-status { font-variant-numeric: tabular-nums; font-size: .75rem; white-space: nowrap; }
+.ui-toolbar-status:empty { display: none; }
+.toolbar[data-ui-toolbar] .ui-toolbar-overflow > summary { position: relative; }
+.ui-toolbar-overflow > summary .ui-toolbar-status { position: absolute; right: 0; top: -.5rem; padding: .1rem .3rem; border-radius: 1rem; background: var(--accent); color: var(--surface); }
+@media (prefers-reduced-motion: reduce) { .toolbar[data-ui-toolbar] * { transition: none; } }
