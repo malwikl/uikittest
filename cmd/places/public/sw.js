@@ -1,5 +1,5 @@
 const prefix = "saved-places-public-";
-const cacheName = `${prefix}v25`;
+const cacheName = `${prefix}v26`;
 const publicDetails = new Set(["cedar-park", "corner-cafe", "river-gallery"]);
 const assets = new Set([
   "/ui/app.css", "/ui/app.js", "/ui/navigation.js", "/ui/icons.svg", "/pwa.js",
