@@ -143,7 +143,7 @@ func TestNavigationGroupHeadingsHaveVisibleHierarchy(t *testing.T) {
 	for _, want := range []string{
 		"margin: .5rem .75rem .375rem",
 		"color: var(--text)",
-		"font-size: 1.0625rem",
+		"font-size: calc(1.0625rem * var(--ui-text-scale, 1))",
 		"font-weight: 700",
 		"overflow-wrap: anywhere",
 	} {
