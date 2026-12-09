@@ -34,7 +34,7 @@ function harness(path = "/", options = {}) {
       referrer: options.referrer || "",
       activeElement: {id: ""},
       addEventListener: listen(documentListeners),
-      querySelectorAll: () => [],
+      querySelectorAll: selector => selector === "[data-ui-scroll-key]" ? (options.panes || []) : [],
       querySelector: () => null,
       getElementById: () => null,
     },
@@ -67,6 +67,7 @@ function harness(path = "/", options = {}) {
     context, storage,
     stack: () => JSON.parse(storage.get("ui-navigation-stack")),
     windowEvent: (name, event) => emit(listeners, name, event),
+    documentEvent: (name, event) => emit(documentListeners, name, event),
     click(link) {
       const event = {button: 0, target: {closest: selector => selector === "a[data-ui-back]" && !link.back ? null : link},
         defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }};
@@ -115,6 +116,21 @@ Deno.test("replaceState preserves entry identity while updating filters", () => 
   h.context.history.replaceState(null, "", "/list?q=changed");
   assert(h.context.history.state.__uiNavigation === before, "replaceState created a new stack entry");
   assert(h.stack().entries.length === 1 && h.stack().entries[0].url.endsWith("?q=changed"), "replacement URL was not recorded");
+});
+
+Deno.test("Back restores independent pane scroll without moving hidden panes", () => {
+  const master = {dataset: {uiScrollKey: "master"}, scrollLeft: 12, scrollTop: 437, getClientRects: () => [1]};
+  const hidden = {dataset: {uiScrollKey: "hidden"}, scrollLeft: 0, scrollTop: 99, getClientRects: () => []};
+  const h = harness("/list?q=soup", {panes: [master, hidden]});
+  h.context.history.pushState(null, "", "/detail");
+  master.scrollTop = 0;
+  hidden.scrollTop = 5;
+  h.context.history.back();
+  assert(master.scrollTop === 437 && master.scrollLeft === 12, "pane scroll was not restored");
+  assert(hidden.scrollTop === 5, "hidden pane was changed");
+  master.scrollTop = 0;
+  h.documentEvent("ui:view-ready");
+  assert(master.scrollTop === 437, "replacement DOM did not restore pane scroll");
 });
 
 Deno.test("repeated URLs keep distinct entries and forward branches are pruned", () => {

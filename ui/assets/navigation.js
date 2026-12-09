@@ -61,6 +61,9 @@
     entry.url = location.href;
     entry.scroll = [scrollX, scrollY];
     entry.focus = document.activeElement?.id || "";
+    entry.panes = [...document.querySelectorAll("[data-ui-scroll-key]")]
+      .filter(pane => pane.getClientRects().length)
+      .map(pane => ({key: pane.dataset.uiScrollKey, x: pane.scrollLeft, y: pane.scrollTop}));
     write();
   }
   function append() {
@@ -101,6 +104,16 @@
     requestAnimationFrame(() => {
       if (entry?.focus) document.getElementById(entry.focus)?.focus({preventScroll: true});
       if (entry?.scroll) scrollTo(...entry.scroll);
+      if (Array.isArray(entry?.panes)) {
+        for (const pane of document.querySelectorAll("[data-ui-scroll-key]")) {
+          if (!pane.getClientRects().length) continue;
+          const position = entry.panes.find(position => position.key === pane.dataset.uiScrollKey);
+          if (position && Number.isFinite(position.x) && Number.isFinite(position.y)) {
+            pane.scrollLeft = position.x;
+            pane.scrollTop = position.y;
+          }
+        }
+      }
     });
   }
   addEventListener("pagehide", snapshot);

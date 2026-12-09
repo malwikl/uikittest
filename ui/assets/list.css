@@ -27,3 +27,34 @@ body[data-reorder-mode] [data-refresh-button] { display: none !important; }
 .ui-field-stack { display: grid; min-width: 0; gap: .5rem; }
 .ui-field-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
 .ui-field-grid input { width: 100%; min-width: 0; }
+
+/* Opt-in master/detail navigation. Applications own card styling and routing.
+ * Narrow windows show one page; wide windows retain the browsing pane. */
+.ui-master-detail { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.ui-master-detail > :is(.ui-master, .ui-detail) { min-width: 0; min-height: 0; }
+.ui-master-detail > .ui-detail { container: ui-detail / inline-size; }
+.ui-master-detail[data-detail-open] > .ui-master { display: none; }
+@media (min-width: 62.5rem) {
+  .ui-master-detail {
+    height: var(--ui-master-detail-height, auto);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .ui-master-detail[data-detail-open]:has(> .ui-master) {
+    grid-template-columns: var(--ui-master-width, clamp(17.5rem, 25%, 22.5rem)) minmax(0, 1fr);
+  }
+  .ui-master-detail[data-detail-open] > .ui-master { display: block; }
+  .ui-master-detail > :is(.ui-master, .ui-detail) { overflow: auto; overscroll-behavior: auto; }
+  /* The spacer scrolls away; pane content then passes behind the shared header.
+     No app-specific header offsets, opaque toolbar slab or clipped glass layer. */
+  body[data-ui-header-underlap] > main {
+    margin-block-start: calc(-1 * var(--header-height));
+    padding-block: 0;
+  }
+  body[data-ui-header-underlap] .ui-master-detail { height: 100dvh; }
+  body[data-ui-header-underlap] .ui-master-detail > :is(.ui-master, .ui-detail) {
+    scroll-padding-block-start: calc(var(--header-height) + 1rem);
+  }
+  body[data-ui-header-underlap] .ui-master-detail > :is(.ui-master, .ui-detail)::before {
+    content: ""; display: block; block-size: var(--header-height); pointer-events: none;
+  }
+}

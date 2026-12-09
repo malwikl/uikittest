@@ -208,7 +208,7 @@ func TestSettingsIconSlotsAndProgressiveHelp(t *testing.T) {
 
 func TestHamburgerHasNoVisibleAppLabel(t *testing.T) {
 	w := httptest.NewRecorder()
-	if err := Render(w, Page{App: "Visible app label", Title: "Settings"}); err != nil {
+	if err := Render(w, Page{App: "Visible app label", Title: "Settings", Destinations: []Link{{Label: "Home", URL: "/"}}}); err != nil {
 		t.Fatal(err)
 	}
 	body := w.Body.String()
@@ -335,8 +335,8 @@ func TestDetailToolbarUsesIconBackAndItsOwnActions(t *testing.T) {
 			t.Errorf("missing %q", part)
 		}
 	}
-	if strings.Contains(body, `class="popup destinations"`) || strings.Contains(body, `</svg> Back`) {
-		t.Error("detail toolbar inherited the parent hamburger or visible Back label")
+	if !strings.Contains(body, `class="popup destinations"`) || strings.Contains(body, `</svg> Back`) {
+		t.Error("detail toolbar must retain destinations and an icon-only Back control")
 	}
 }
 

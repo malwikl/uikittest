@@ -21,6 +21,8 @@ var assets, _ = fs.Sub(files, "assets")
 func Assets() http.Handler { return http.FileServer(http.FS(assets)) }
 
 type Link struct {
+	Class, AriaLabel, Title, KeyShortcuts              string
+	HideLabel, FullNavigation                          bool
 	ID                                                 string
 	Badge                                              *Badge
 	Key                                                string
@@ -30,6 +32,12 @@ type Link struct {
 	Active, Current, Priority, OpensForm, ClearsSearch bool
 	// Download requests a download. Ordinary links already use full navigation.
 	Download bool
+}
+
+// Menu and the Page toolbar slots describe content, never view-specific positions.
+type Menu struct {
+	Label, Icon, Class string
+	Links              []Link
 }
 
 // NavigationGroup groups destinations without adding another panel surface.
@@ -187,6 +195,8 @@ type SettingsRow struct {
 // Selection is a native, independently saved preference.
 type Selection struct {
 	ID, Label, URL, Value string
+	Name, Submit          string
+	Fields                map[string]string
 	Options               []Option
 }
 
@@ -248,7 +258,8 @@ type Toggle struct {
 }
 
 type Page struct {
-	Dialogs []Dialog
+	ViewActions *ViewActions
+	Dialogs     []Dialog
 	// Language and Labels configure shell text; applications own translation.
 	Language string
 	Labels   Labels
@@ -256,7 +267,10 @@ type Page struct {
 	Section string
 	Depth   int
 	// Content is the name of an application template registered with NewRenderer.
-	Content                                        string
+	Content, Toolbar                               string
+	LeadingMenus, ToolbarMenus                     []Menu
+	ToolbarLinks                                   []Link
+	DestinationSelection                           *Selection
 	Data                                           any
 	Scripts                                        []string
 	App, Title, Heading, Back, Manifest, TouchIcon string
@@ -284,7 +298,7 @@ type Page struct {
 	EmptyLink         *Link
 	NoticeCommand     *Command
 	Main, OpenForm    bool
-	// Narrow aligns the toolbar, title and content to a readable settings/form rail.
+	// Narrow constrains title/content; the shared header rail is independent.
 	Narrow bool
 	// CompactTitle starts with a centered toolbar title instead of a large title.
 	CompactTitle bool
@@ -312,10 +326,16 @@ func (p Page) Text(key string) string {
 type Renderer struct{ templates *template.Template }
 
 func NewRenderer(application *template.Template) (*Renderer, error) {
+	return NewRendererWithFuncs(application, nil)
+}
+
+// NewRendererWithFuncs registers helpers used by application content/action slots.
+func NewRendererWithFuncs(application *template.Template, funcs template.FuncMap) (*Renderer, error) {
 	t, err := pages.Clone()
 	if err != nil {
 		return nil, err
 	}
+	t.Funcs(funcs)
 	if application != nil {
 		for _, part := range application.Templates() {
 			if part.Tree == nil {
@@ -348,9 +368,18 @@ func (r *Renderer) RenderTemplate(w io.Writer, name string, data any) error {
 }
 
 func (r *Renderer) Render(w http.ResponseWriter, p Page) error {
+	p = p.withViewActions()
 	t, err := r.templates.Clone()
 	if err != nil {
 		return err
+	}
+	if p.Toolbar != "" {
+		if t.Lookup(p.Toolbar) == nil || !regexp.MustCompile(`^[A-Za-z0-9_./-]+$`).MatchString(p.Toolbar) {
+			return fmt.Errorf("ui: invalid toolbar template %q", p.Toolbar)
+		}
+		if _, err := t.Parse(`{{define "toolbar-extra"}}{{template "` + p.Toolbar + `" .}}{{end}}`); err != nil {
+			return err
+		}
 	}
 	if p.Content != "" {
 		if t.Lookup(p.Content) == nil {
@@ -368,10 +397,5 @@ func (r *Renderer) Render(w http.ResponseWriter, p Page) error {
 }
 
 func Render(w http.ResponseWriter, p Page) error {
-	t, err := pages.Clone()
-	if err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	return t.ExecuteTemplate(w, "page", p)
+	return (&Renderer{templates: pages}).Render(w, p)
 }

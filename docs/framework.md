@@ -162,8 +162,41 @@ CookIndex supplies a transactional backend and optional position migration.
 
 ### Adaptive toolbar and inline search
 
-`data-ui-toolbar` enhances the shared toolbar. Search stays on the same row
-and expands in its existing slot. The title truncates, then visually hides
+`toolbar.html` is the single framework-owned header component, used by both
+the framework shell and CookIndex's compatibility shell. Applications supply
+`ToolbarLinks`, `ToolbarMenus`, `LeadingMenus`, `Actions` or a custom `Toolbar`
+template for contents only; they do not supply coordinates or header widths.
+`NewRendererWithFuncs` supports application template helpers for custom contents.
+`Page.Narrow` affects reading content, not the independent `--header-width` rail.
+The desktop/iPad masked gradient remains visible even at scroll position zero.
+Both shells also delegate tabs to `header-tabs` in that component. Tabs remain
+global navigation, never an action group, and remain available on detail pages.
+The framework measures their full labeled width and combines them with the
+toolbar on one centered row only when both control wings (including space for
+anchored search) fit. Otherwise it retains a separate top row on regular windows
+and bottom tabs on compact windows. It never truncates tabs or moves them into
+action overflow. Current-view titles use the available leading space.
+The inline capsule clears the mobile bottom inset and determines the toolbar's
+minimum row height from its natural height, including padding. This keeps the
+selection inside the capsule at larger text sizes and with icon-only labels.
+Destination controls are rendered only when an application supplies destination
+links, groups, or a selection; an empty model leaves Back intact without an empty
+menu button.
+
+Compact-header master/detail panes extend behind the chrome automatically; the
+framework owns the viewport height and top spacer. This gives the soft edge real
+scrolling content to blur, rather than a flat tinted band above separate panes.
+
+This follows Apple's distinction between [tabs for top-level navigation](https://developer.apple.com/design/human-interface-guidelines/tab-bars)
+and [toolbars for view actions](https://developer.apple.com/design/human-interface-guidelines/toolbars),
+including its recommendation to combine them horizontally in iPadOS when useful.
+The masked material approximates a web scroll-edge treatment, not native Liquid
+Glass. Opaque/reduced-transparency/high-contrast fallbacks remain in force.
+
+`data-ui-toolbar` enhances this shared component. Search captures the closed
+button's rectangle and expands inward from the original edge, like a corner-
+anchored action panel. Collapsing trailing actions must not move that edge.
+The title truncates, then visually hides
 while the semantic page heading remains available. A measured temporary
 overflow moves actual controls, retaining native forms and their listeners.
 
@@ -171,7 +204,9 @@ overflow moves actual controls, retaining native forms and their listeners.
 and `NeverOverflow` configure links. Custom controls can use
 `data-toolbar-key`, `data-toolbar-priority` and `data-toolbar-never-overflow`.
 Leading contextual controls opt in with `data-toolbar-overflowable`; primary
-navigation controls stay in place. Overflow preserves original action order.
+navigation controls stay in place while search is closed. During anchored
+expansion, controls overlapping the search field can temporarily overflow too,
+remaining accessible in More. Overflow preserves original action order.
 `data-toolbar-status` keeps a running-state label visible on More when the
 corresponding control is overflowed. CookIndex uses this for its timer.
 

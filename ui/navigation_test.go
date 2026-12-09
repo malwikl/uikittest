@@ -125,3 +125,33 @@ func TestNavigationListsDoNotOwnPopupMaterial(t *testing.T) {
 		}
 	}
 }
+
+func TestNavigationGroupHeadingsHaveVisibleHierarchy(t *testing.T) {
+	data, err := files.ReadFile("assets/navigation.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	css := string(data)
+	start := strings.Index(css, ".ui-navigation-group > h2 {")
+	if start < 0 {
+		t.Fatal("missing navigation group heading styles")
+	}
+	heading, _, found := strings.Cut(css[start:], "}")
+	if !found {
+		t.Fatal("unterminated navigation group heading styles")
+	}
+	for _, want := range []string{
+		"margin: .5rem .75rem .375rem",
+		"color: var(--text)",
+		"font-size: 1.0625rem",
+		"font-weight: 700",
+		"overflow-wrap: anywhere",
+	} {
+		if !strings.Contains(heading, want) {
+			t.Errorf("missing heading treatment %q", want)
+		}
+	}
+	if !strings.Contains(css, ".ui-navigation-group + .ui-navigation-group { margin-block-start: 1.25rem; }") {
+		t.Error("navigation groups need clear separation")
+	}
+}

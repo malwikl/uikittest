@@ -4,6 +4,7 @@
   --space: .75rem;
   --target: 44px;
   --content-width: 70rem;
+  --header-width: 70rem;
   --narrow-width: 42rem;
   --page-inset: 1rem;
   --row-inset: 1.25rem;
@@ -144,17 +145,18 @@ summary::-webkit-details-marker { display: none; }
 [data-layout=narrow] { --content-width: calc(var(--narrow-width) + 2 * var(--page-inset)); }
 .shell { position: sticky; inset-block-start: 0; z-index: 10; max-inline-size: none; padding-inline: 0; padding-block-start: max(var(--space), env(safe-area-inset-top)); }
 .shell::before {
-  content: ""; position: absolute; z-index: 0; inset: 0 0 -1.75rem; pointer-events: none;
+  --header-fade: 3.5rem;
+  content: ""; position: absolute; z-index: 0; inset: 0 0 calc(-1 * var(--header-fade)); pointer-events: none;
   background: var(--surface);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade)), rgb(0 0 0 / 65%) calc(100% - var(--header-fade) * .65), rgb(0 0 0 / 15%) calc(100% - var(--header-fade) * .25), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade)), rgb(0 0 0 / 65%) calc(100% - var(--header-fade) * .65), rgb(0 0 0 / 15%) calc(100% - var(--header-fade) * .25), transparent);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .shell::before { background: var(--glass-regular); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
 }
 .js .shell::before { opacity: var(--header-progress, 0); }
 main { position: relative; z-index: 1; }
-.toolbar { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .5rem; max-inline-size: var(--content-width); margin-inline: auto; padding-inline: max(var(--page-inset), env(safe-area-inset-left)) max(var(--page-inset), env(safe-area-inset-right)); padding-block-end: .5rem; }
+.toolbar { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .5rem; max-inline-size: var(--header-width); margin-inline: auto; padding-inline: max(var(--page-inset), env(safe-area-inset-left)) max(var(--page-inset), env(safe-area-inset-right)); padding-block-end: .5rem; }
 .toolbar-leading, .toolbar-actions { display: flex; align-items: center; gap: .5rem; }
 .toolbar-actions { grid-column: 3; }
 .toolbar-actions:empty { display: none; }
@@ -295,6 +297,9 @@ dialog::backdrop { background: rgb(0 0 0 / 48%); }
   .tabs a { flex-direction: row; gap: .35rem; min-block-size: var(--target); font-size: .8125rem; }
 }
 @media (min-width: 46rem) and (min-height: 34.01rem) {
+  /* Wide chrome stays visible even on short pages and pane-scrolling layouts.
+     Its existing mask fades the material into content below the entire header. */
+  .js .shell::before { opacity: 1; }
   html { scroll-padding-block-end: 1rem; }
   .tabs { position: static; inline-size: max-content; max-inline-size: 100%; margin-block-start: .75rem; }
   .tabs li { flex: 1 0 auto; }

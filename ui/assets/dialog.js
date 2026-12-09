@@ -4,7 +4,7 @@
   if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) return;
   const states = new WeakMap();
   const signature = form => JSON.stringify([...new FormData(form)].map(([key, value]) =>
-    [key, value instanceof File ? [value.name, value.size, value.lastModified] : value]));
+    [key, value instanceof File ? value.name ? [value.name, value.size, value.lastModified] : ["", 0] : value]));
   const active = () => [...document.querySelectorAll("dialog[open]")].at(-1);
   let discardPromise;
 
@@ -91,7 +91,8 @@
     dialog.returnValue = "";
     dialog.showModal();
     positionActions(dialog);
-    const focus = dialog.querySelector("[data-error-summary], [autofocus], [data-ui-cancel], [data-cancel]");
+    const focus = dialog.querySelector("[data-error-summary]") || dialog.querySelector("[autofocus]") ||
+      dialog.querySelector("[data-ui-cancel], [data-cancel]");
     (focus || dialog.querySelector("h2") || dialog).focus({preventScroll: true});
     return true;
   }

@@ -381,22 +381,22 @@ func TestDensityAndAccentPreferences(t *testing.T) {
 	}
 }
 
-func TestSecondaryViewHasCompactParentNavigation(t *testing.T) {
+func TestSecondaryViewRetainsPrimaryNavigation(t *testing.T) {
 	a, _ := testApp(t)
 	w := request(t, a.detail, "GET", "/places/cedar-park?q=park", nil, map[string]string{"id": "cedar-park"})
 	body := w.Body.String()
-	start := strings.Index(body, `<nav class="tabs tabs-compact"`)
+	start := strings.Index(body, `<nav class="tabs"`)
 	if start < 0 {
-		t.Fatal("missing compact parent navigation")
+		t.Fatal("missing primary navigation")
 	}
 	end := strings.Index(body[start:], "</nav>")
 	if end < 0 {
-		t.Fatal("unterminated compact navigation")
+		t.Fatal("unterminated primary navigation")
 	}
 	nav := body[start : start+end]
-	requireContains(t, nav, `aria-label="Back to section"`, `href="/explore?q=park"`, `<span class="ui-tab-label">Explore</span>`)
-	if strings.Count(nav, "<li>") != 1 {
-		t.Fatal("secondary navigation must contain only its parent section")
+	requireContains(t, nav, `aria-label="Main navigation"`, `href="/explore?q=park"`, `<span class="ui-tab-label">Explore</span>`)
+	if strings.Count(nav, "<li>") != 3 {
+		t.Fatal("detail navigation must retain all top-level sections")
 	}
 	w = request(t, a.main("explore"), "GET", "/explore", nil, nil)
 	body = w.Body.String()

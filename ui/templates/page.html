@@ -1,5 +1,5 @@
 {{define "icon"}}{{if .}}<svg class="icon" aria-hidden="true" focusable="false"><use href="/ui/icons.svg#{{.}}"></use></svg>{{end}}{{end}}
-{{define "link"}}<a href="{{.URL}}" {{if .Key}}data-toolbar-key="{{.Key}}"{{end}} data-toolbar-priority="{{if .Priority}}100{{else}}{{.OverflowPriority}}{{end}}" {{if .NeverOverflow}}data-toolbar-never-overflow{{end}} {{if .Back}}data-ui-back data-full-navigation{{end}} {{if .Current}}aria-current="page"{{end}} {{if .Active}}class="selected"{{end}} {{if .OpensForm}}data-sheet{{end}} {{if .ClearsSearch}}data-clear-search{{end}} {{if .Download}}download{{end}}>{{template "icon" .Icon}}<span>{{.Label}}</span></a>{{end}}
+{{define "link"}}<a href="{{.URL}}" {{if .Download}}download{{end}} {{if .Key}}data-toolbar-key="{{.Key}}"{{end}} data-toolbar-priority="{{if .Priority}}100{{else}}{{.OverflowPriority}}{{end}}" {{if .NeverOverflow}}data-toolbar-never-overflow{{end}} {{if .Back}}data-ui-back data-full-navigation{{else if .FullNavigation}}data-full-navigation{{end}} {{if .AriaLabel}}aria-label="{{.AriaLabel}}"{{end}} {{if .Title}}title="{{.Title}}"{{end}} {{if .KeyShortcuts}}aria-keyshortcuts="{{.KeyShortcuts}}"{{end}} {{if .Current}}aria-current="page"{{end}} {{if or .Active .Class}}class="{{if .Class}}{{.Class}}{{end}}{{if and .Class .Active}} {{end}}{{if .Active}}selected{{end}}"{{end}} {{if .OpensForm}}data-sheet{{end}} {{if .ClearsSearch}}data-clear-search{{end}}>{{template "icon" .Icon}}<span{{if .HideLabel}} class="sr-only"{{end}}>{{.Label}}</span></a>{{end}}
 {{define "command"}}<form action="{{.URL}}" method="post"><button name="value" value="{{.Value}}">{{.Label}}</button></form>{{end}}
 {{define "fields"}}{{range $name,$value := .}}<input type="hidden" name="{{$name}}" value="{{$value}}">{{end}}{{end}}
 {{define "field-state"}}{{if .Required}}required{{end}} {{if .Disabled}}disabled{{end}} {{if .ReadOnly}}readonly{{end}} {{if .Error}}aria-invalid="true"{{end}} aria-describedby="{{.ID}}-hint {{.ID}}-error"{{end}}
@@ -98,45 +98,8 @@
 {{if .Background}}<div class="app-background" aria-hidden="true"><img src="{{.Background}}" alt="" decoding="async" fetchpriority="high"></div>{{end}}
 <a class="skip-link" href="#main">{{.Text "skip"}}</a>
 <header class="shell">
-  <div class="toolbar" data-ui-toolbar>
-    <div class="toolbar-leading">
-    {{if not .Back}}<details class="popup destinations">
-      <summary aria-label="{{.Text "destinations"}}">{{template "icon" "menu"}}</summary>
-      <nav class="ui-navigation" data-ui-popover-panel aria-label="{{.Text "destinations"}}">
-        {{if .DestinationGroups}}{{template "navigation-groups" .DestinationGroups}}{{else}}<ul class="ui-navigation-list">{{range .Destinations}}<li>{{template "link" .}}</li>{{end}}</ul>{{end}}
-      </nav>
-    </details>{{end}}
-    {{if .Back}}<a class="control" href="{{.Back}}" aria-label="{{.Text "back"}}" data-ui-back data-full-navigation>{{template "icon" "back"}}</a>{{end}}
-    </div>
-    <div class="toolbar-title" aria-hidden="true"><span>{{.Title}}</span>{{if .TitleSubtitle}}<small>{{.TitleSubtitle}}</small>{{end}}</div>
-    {{if .Actions}}
-    <div class="toolbar-actions">
-    {{range .Actions}}{{template "link" .}}{{end}}
-    <details class="popup ui-toolbar-overflow" data-toolbar-overflow hidden>
-      <summary aria-label="{{.Text "more"}}">{{template "icon" "more"}}</summary>
-      <ul data-toolbar-overflow-items></ul>
-    </details>
-    </div>
-    {{end}}
-    {{if .Main}}
-    {{with .Search}}
-    <details class="search" data-targets="{{.Targets}}" data-count-selector="{{.CountSelector}}" {{if .Query}}open{{end}}>
-      <summary aria-label="{{$.Text "search"}}">{{template "icon" "search"}}</summary>
-      <form method="get" action="{{.URL}}" role="search">
-        {{template "fields" .Fields}}
-        <label class="sr-only" for="query">{{.Label}}</label>
-         <div class="search-field">
-           {{template "icon" "search"}}
-           <input type="search" name="q" id="query" value="{{.Query}}" placeholder="{{.Label}}" enterkeyhint="search">
-            <a class="search-clear" href="{{.ClearURL}}" aria-label="{{$.Text "clear"}}" data-clear-search {{if not .Query}}hidden{{end}}>{{template "icon" "clear"}}</a>
-         </div>
-        <span role="status" class="sr-only" data-search-status></span>
-      </form>
-    </details>
-    {{end}}
-    {{end}}
-  </div>
-   <nav class="tabs {{if not .Main}}tabs-compact{{end}}" aria-label="{{if .Main}}{{.Text "navigation"}}{{else}}{{.Text "section"}}{{end}}"><ul>{{range .Tabs}}{{if or $.Main .Active}}<li>{{template "tab-link" .}}</li>{{end}}{{end}}</ul></nav>
+  {{template "toolbar" .}}
+  {{template "header-tabs" .}}
 </header>
 <main id="main" tabindex="-1" data-section="{{.Section}}" data-depth="{{.Depth}}" {{with .Refresh}}data-pull-to-refresh data-refresh-pull="{{.Text "pull"}}" data-refresh-release="{{.Text "release"}}" data-refresh-busy="{{.Text "busy"}}" data-refresh-error="{{.Text "error"}}"{{end}}>
   {{with .Refresh}}{{template "refresh-control" .}}{{end}}

@@ -58,6 +58,12 @@ function updateHeader() {
   const title = document.querySelector("main > .page-title");
   if (!title) return;
   const headerBox = shell.getBoundingClientRect();
+  document.documentElement.style.setProperty("--header-height", `${headerBox.height}px`);
+  // Master/detail is an opt-in framework layout. Its independent scroll panes
+  // extend behind compact chrome so the soft scroll edge has content to sample.
+  document.body.toggleAttribute("data-ui-header-underlap",
+    document.body.dataset.title === "compact" && matchMedia("(min-width: 62.5rem)").matches &&
+    !!document.querySelector("main .ui-master-detail"));
   const toolbarBox = toolbar.getBoundingClientRect();
   const tabs = shell.querySelector(".tabs");
   const titleEdge = tabs && getComputedStyle(tabs).position === "static" ?
@@ -91,6 +97,7 @@ addEventListener("scroll", scheduleHeader, { passive: true });
 addEventListener("resize", scheduleHeaderLayout, { passive: true });
 addEventListener("pageshow", scheduleHeaderLayout);
 addEventListener("pagereveal", scheduleHeaderLayout);
+document.addEventListener("appview", scheduleHeaderLayout);
 search?.addEventListener("toggle", scheduleHeaderLayout);
 document.fonts?.ready.then(scheduleHeaderLayout);
 document.fonts?.addEventListener("loadingdone", scheduleHeaderLayout);
