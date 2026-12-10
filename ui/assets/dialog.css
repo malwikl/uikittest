@@ -111,7 +111,7 @@ dialog.ui-sheet {
   border: 0; border-radius: 999px; text-decoration: none; font-size: calc(1rem * var(--ui-text-scale, 1));
   color: var(--text); background: var(--surface); box-shadow: var(--glass-shadow);
 }
-.ui-sheet-header button.primary { color: #fff; background: var(--accent); font-weight: 600; }
+.ui-sheet-header button.primary { color: var(--on-accent); background: var(--accent); font-weight: 600; }
 .ui-sheet-header :is(a, button):active { opacity: .7; }
 .ui-sheet-header button:disabled { opacity: .45; }
 .ui-sheet-body {

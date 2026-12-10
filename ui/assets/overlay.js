@@ -1,6 +1,8 @@
 // Corner-anchored overlays retain native disclosure/navigation semantics.
 (() => {
-  const overlays = [];
+  const overlays = new WeakMap();
+  const openOverlays = [];
+  const selector = "details.popup, details[data-ui-popover]";
   let nextID = 0, frame;
   const viewport = () => ({
     left: window.visualViewport?.offsetLeft || 0, top: window.visualViewport?.offsetTop || 0,
@@ -16,7 +18,10 @@
     panel.style.maxHeight = `${Math.max(0, view.height - gap * 2)}px`;
     const box = {width: panel.offsetWidth, height: panel.offsetHeight};
     const left = Math.max(view.left + gap, Math.min(right ? rect.right - box.width : rect.left, view.left + view.width - box.width - gap));
-    const top = Math.max(view.top + gap, Math.min(bottom ? rect.bottom - box.height : rect.top, view.top + view.height - box.height - gap));
+    const verticalEdge = disclosure.hasAttribute("data-toolbar-overflow") ?
+      (bottom ? rect.top - box.height - gap : rect.bottom + gap) :
+      (bottom ? rect.bottom - box.height : rect.top);
+    const top = Math.max(view.top + gap, Math.min(verticalEdge, view.top + view.height - box.height - gap));
     panel.style.left = `${left}px`;
     panel.style.top = `${top}px`;
     panel.style.right = "auto";
@@ -28,16 +33,32 @@
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = undefined;
-      for (const overlay of overlays) if (overlay.disclosure.open) position(overlay);
+      for (const overlay of openOverlays) if (isOpen(overlay)) position(overlay);
     });
   }
   function hide(panel) {
     if (panel.hidePopover && panel.matches(":popover-open")) panel.hidePopover();
   }
-  for (const disclosure of document.querySelectorAll("details.popup, details[data-ui-popover]")) {
+  function isOpen({disclosure}) {
+    return disclosure.isConnected && !disclosure.closest("[hidden]") && disclosure.open &&
+      !disclosure.parentElement?.closest("details:not([open])");
+  }
+  function close(overlay) {
+    for (const child of [...openOverlays].reverse()) {
+      if (child !== overlay && overlay.panel.contains(child.disclosure)) close(child);
+    }
+    overlay.disclosure.open = false;
+    overlay.trigger.setAttribute("aria-expanded", "false");
+    hide(overlay.panel);
+    const index = openOverlays.indexOf(overlay);
+    if (index >= 0) openOverlays.splice(index, 1);
+  }
+  function enhance(disclosure) {
+    if (overlays.has(disclosure)) return;
     const trigger = disclosure.querySelector(":scope > summary");
     const panel = disclosure.querySelector(":scope > [data-ui-popover-panel], :scope > ul, :scope > nav > ul");
-    if (!trigger || !panel) continue;
+    if (!trigger || !panel) return;
+    disclosure.setAttribute("data-ui-overlay-managed", "");
     panel.classList.add("ui-overlay");
     if (panel.showPopover) panel.setAttribute("popover", "manual");
     if (!panel.id) {
@@ -47,19 +68,17 @@
     trigger.setAttribute("aria-controls", panel.id);
     trigger.setAttribute("aria-expanded", String(disclosure.open));
     const overlay = {disclosure, trigger, panel};
-    overlays.push(overlay);
+    overlays.set(disclosure, overlay);
     function sync() {
-      trigger.setAttribute("aria-expanded", String(disclosure.open));
-      if (!disclosure.open) {
-        hide(panel);
+      if (!isOpen(overlay)) {
+        close(overlay);
         return;
       }
-      for (const other of overlays) {
-        if (other !== overlay && other.disclosure.open && !other.disclosure.contains(disclosure)) {
-          other.disclosure.open = false;
-          hide(other.panel);
-        }
+      trigger.setAttribute("aria-expanded", "true");
+      for (const other of [...openOverlays].reverse()) {
+        if (other !== overlay && !other.panel.contains(disclosure)) close(other);
       }
+      if (!openOverlays.includes(overlay)) openOverlays.push(overlay);
       if (panel.showPopover && !panel.matches(":popover-open")) panel.showPopover();
       position(overlay);
       // Move keyboard focus out of the now-covered trigger into its panel.
@@ -73,23 +92,39 @@
     if (typeof ResizeObserver !== "undefined") new ResizeObserver(schedule).observe(panel);
     if (disclosure.open) sync();
   }
-  document.addEventListener("pointerdown", (event) => {
-    for (const {disclosure, panel} of overlays) {
-      if (disclosure.open && !disclosure.contains(event.target)) {
-        disclosure.open = false;
-        hide(panel);
+  document.querySelectorAll(selector).forEach(enhance);
+  new MutationObserver(records => {
+    for (const overlay of [...openOverlays].reverse()) {
+      if (!isOpen(overlay)) close(overlay);
+    }
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node.matches?.(selector)) enhance(node);
+        node.querySelectorAll?.(selector).forEach(enhance);
       }
     }
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || event.defaultPrevented) return;
-    const overlay = overlays.find(({disclosure}) => disclosure.open && disclosure.contains(event.target));
+  }).observe(document.body, {childList: true, subtree: true});
+
+  // Keep the menu open through pointer-up so the dismissal click can be
+  // consumed before row handlers, delegated navigation or native activation.
+  function dismissOutside(event) {
+    const overlay = openOverlays.findLast(isOpen);
+    if (!overlay || event.target.closest("dialog[open]") || overlay.disclosure.contains(event.target)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    close(overlay);
+    overlay.trigger.focus({preventScroll: true});
+  }
+  addEventListener("click", dismissOutside, true);
+  addEventListener("auxclick", dismissOutside, true);
+  addEventListener("keydown", event => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.target.closest("dialog[open]")) return;
+    const overlay = openOverlays.findLast(isOpen);
     if (!overlay) return;
     event.preventDefault();
-    overlay.disclosure.open = false;
-    hide(overlay.panel);
+    close(overlay);
     overlay.trigger.focus({preventScroll: true});
-  });
+  }, true);
   addEventListener("resize", schedule, {passive: true});
   addEventListener("scroll", schedule, {passive: true, capture: true});
   window.visualViewport?.addEventListener("resize", schedule);

@@ -163,8 +163,13 @@
     };
     dialog.addEventListener("pointerdown", event => { backdropDown = event.target === dialog && outside(event); });
     dialog.addEventListener("click", event => {
-      if (backdropDown && event.target === dialog && outside(event) && dialog.matches(".ui-sheet, .ui-action-sheet")) requestClose(dialog);
+      const dismiss = backdropDown && event.target === dialog && outside(event) &&
+        dialog.matches(".ui-sheet, .ui-action-sheet");
       backdropDown = false;
+      if (!dismiss) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      requestClose(dialog);
     });
     // A downward touch gesture starts only on the header, never in form fields.
     let drag;

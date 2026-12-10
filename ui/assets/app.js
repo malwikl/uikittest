@@ -1,5 +1,7 @@
 const toolbar = document.querySelector(".toolbar") || document.createElement("div");
 const search = toolbar.querySelector(".search");
+const overflow = toolbar.querySelector("[data-toolbar-overflow]");
+const inSearchControls = target => search?.contains(target) || overflow?.contains(target);
 document.documentElement.classList.add("js");
 
 // Open the native picker from the whole field, not just its small indicator.
@@ -120,14 +122,14 @@ document.addEventListener("click", event => {
   const link = event.target.closest("a");
   if (link?.matches("[data-clear-search]")) rememberFocus("search");
   for (const popup of toolbar.querySelectorAll(".popup[open]")) {
-    if (!popup.contains(event.target)) closePopup(popup);
+    if (!popup.hasAttribute("data-ui-overlay-managed") && !popup.contains(event.target)) closePopup(popup);
   }
-  if (search?.open && !search.contains(event.target)) search.open = false;
+  if (search?.open && !inSearchControls(event.target)) search.open = false;
 });
 
 toolbar.addEventListener("keydown", event => {
   const popup = event.target.closest("details[open]");
-  if (event.key === "Escape" && popup) {
+  if (event.key === "Escape" && popup && !popup.hasAttribute("data-ui-overlay-managed")) {
     event.preventDefault();
     closePopup(popup, true);
   }
@@ -176,7 +178,7 @@ if (search) {
   search.addEventListener("focusout", () => {
     if (pointerDown) return;
     requestAnimationFrame(() => {
-      if (!search.contains(document.activeElement)) {
+      if (!inSearchControls(document.activeElement)) {
         search.open = false;
         clearTimeout(timer);
         request?.abort();

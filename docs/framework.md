@@ -378,11 +378,15 @@ values and storage are application policy. `window.UI.setAppearance` and
 `setTabLabels` expose visual effects without persistence.
 
 `Page.Compact` enables tighter spacing without reducing 44px touch targets.
-`Page.Accent` selects `blue`, `green`, `purple`, `orange`, or `pink`; each palette
-has light/dark colors. The default empty accent preserves the original theme.
+`Page.Accent` selects a theme-aware palette. The built-in palettes are `blue`,
+`green`, `purple`, `orange`, and `pink`. The default is blue.
 `window.UI.setCompact(bool)` and `setAccent(name)` update presentation without
-storage. Applications can override `--accent-light` / `--accent-dark` on
-`body[data-accent]` for custom brand colors (verify contrast on both themes).
+storage. To use a custom brand palette, set `Page.Accent` to an application
+palette name and define `--accent-light` and `--accent-dark` on the matching
+`body[data-accent]` selector. Framework controls use `--accent` for their
+interactive states. Application components can use the same token alongside
+`--on-accent` for text on accent fills, `--accent-tint` for subtle backgrounds,
+and `--accent-hover` for filled hover states.
 `SettingsRow.Select` provides a native preference selector, using the same
 preview/save events and rollback behavior as switches and sliders.
 The Places demo persists density and accent in its existing settings store.

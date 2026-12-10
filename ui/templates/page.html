@@ -99,7 +99,10 @@
 <link rel="stylesheet" href="/ui/list.css">
 <link rel="stylesheet" href="/ui/fields.css">
 <link rel="stylesheet" href="/ui/toolbar.css">
-{{if .Manifest}}<link rel="manifest" href="{{.Manifest}}">{{end}}
+{{if .Manifest}}<link rel="manifest" href="{{.Manifest}}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+{{end}}
 {{if .TouchIcon}}<link rel="apple-touch-icon" href="{{.TouchIcon}}">{{end}}
 <script src="/ui/app.js" defer></script>
 <script src="/ui/dialog.js" defer></script>
