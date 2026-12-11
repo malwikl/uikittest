@@ -4,7 +4,7 @@ Create a directory and initialize a Go module.
 
 ```sh
 go mod init example.com/myapp
-go get github.com/malwikl/uikittest@v0.2.0
+go get github.com/malwikl/uikittest@v0.2.1
 ```
 
 Save this as `main.go`.

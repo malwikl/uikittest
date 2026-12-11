@@ -86,7 +86,6 @@ function updateHeader() {
   root.style.setProperty("--title-offset", reducedMotion.matches ? "0px" : `${(1 - progress) * 8}px`);
   root.style.setProperty("--header-progress", reducedMotion.matches ? Number(edgeProgress > 0) : edgeProgress);
   root.style.setProperty("--header-clearance", `${headerBox.height + 32}px`);
-  shell.toggleAttribute("data-scrolled", edgeProgress >= 1);
 }
 function scheduleHeader() {
   if (headerFrame === undefined) headerFrame = requestAnimationFrame(updateHeader);

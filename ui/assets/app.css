@@ -534,9 +534,6 @@ html:has(.tabs-compact) { scroll-padding-block-end: 6rem; }
 }
 .opaque .tabs .selected { background: var(--selected); }
 .tabs.tabs-compact .selected { background: transparent; color: var(--text); }
-.shell[data-scrolled] .toolbar summary,
-.shell[data-scrolled] .toolbar .control,
-.shell[data-scrolled] .priority a { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .opaque .shell::before { background: var(--surface); opacity: 1; inset-block-end: 0; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .js .shell::before, .shell::before { background: var(--surface); opacity: 1; inset-block-end: 0; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
