@@ -156,21 +156,34 @@
       event.preventDefault();
       requestClose(dialog, close.dataset.uiResult || "");
     });
-    let backdropDown = false;
+    let backdropPointer;
+    let backdropUp = false;
     const outside = event => {
       const box = dialog.getBoundingClientRect();
       return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
     };
-    dialog.addEventListener("pointerdown", event => { backdropDown = event.target === dialog && outside(event); });
+    dialog.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      backdropUp = false;
+      backdropPointer = event.target === dialog && outside(event) ? event.pointerId : undefined;
+    });
+    dialog.addEventListener("pointerup", event => {
+      if (event.pointerId !== backdropPointer) return;
+      backdropUp = event.target === dialog && outside(event);
+      backdropPointer = undefined;
+    });
+    dialog.addEventListener("pointercancel", event => {
+      if (event.pointerId === backdropPointer) backdropPointer = undefined;
+    });
     dialog.addEventListener("click", event => {
-      const dismiss = backdropDown && event.target === dialog && outside(event) &&
+      const dismiss = backdropUp && event.detail > 0 && event.target === dialog && outside(event) &&
         dialog.matches(".ui-sheet, .ui-action-sheet");
-      backdropDown = false;
+      backdropUp = false;
       if (!dismiss) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       requestClose(dialog);
-    });
+    }, true);
     // A downward touch gesture starts only on the header, never in form fields.
     let drag;
     dialog.addEventListener("pointerdown", event => {
@@ -187,6 +200,8 @@
     });
     dialog.addEventListener("pointercancel", () => { drag = undefined; });
     dialog.addEventListener("close", () => {
+      backdropPointer = undefined;
+      backdropUp = false;
       dialog.dispatchEvent(new CustomEvent("ui:dialog-result", {bubbles: true, detail: {value: dialog.returnValue}}));
       if (dialog.matches(".ui-sheet") && state.form) {
         state.form.reset();

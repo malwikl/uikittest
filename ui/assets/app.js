@@ -123,12 +123,11 @@ document.addEventListener("click", event => {
   for (const popup of toolbar.querySelectorAll(".popup[open]")) {
     if (!popup.hasAttribute("data-ui-overlay-managed") && !popup.contains(event.target)) closePopup(popup);
   }
-  if (search?.open && !inSearchControls(event.target)) search.open = false;
 });
 
 toolbar.addEventListener("keydown", event => {
   const popup = event.target.closest("details[open]");
-  if (event.key === "Escape" && popup && !popup.hasAttribute("data-ui-overlay-managed")) {
+  if (!event.defaultPrevented && event.key === "Escape" && popup && !popup.hasAttribute("data-ui-overlay-managed")) {
     event.preventDefault();
     closePopup(popup, true);
   }
@@ -162,9 +161,27 @@ if (search) {
   const status = form.querySelector("[data-search-status]");
   let timer;
   let request;
-  // Pointer focus changes happen before click. Collapsing the search at that
-  // point moves the intended target and can swallow the first click. Let the
-  // document click handler dismiss it after the target receives the click.
+  function dismissSearch() {
+    clearTimeout(timer);
+    request?.abort();
+    if (search.contains(document.activeElement)) document.activeElement.blur();
+    search.open = false;
+  }
+
+  function dismissOutside(event) {
+    if (!search.open || inSearchControls(event.target) || event.target.closest("dialog[open]")) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    dismissSearch();
+  }
+
+  // Popovers handle dismissal on window capture. Search gets the remaining
+  // clicks before row handlers, delegated navigation or native activation.
+  window.addEventListener("click", dismissOutside, true);
+  window.addEventListener("auxclick", dismissOutside, true);
+
+  // Pointer focus changes happen before click. Keep search open until the
+  // outside click can be consumed, and still collapse on keyboard focusout.
   let pointerDown = false;
   document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
   for (const type of ["pointerup", "pointercancel"]) {
@@ -174,14 +191,16 @@ if (search) {
   summary.addEventListener("click", () => {
     if (!search.open) requestAnimationFrame(() => { if (search.open) input.focus(); });
   });
+  search.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.key !== "Escape" || !search.open) return;
+    event.preventDefault();
+    dismissSearch();
+    summary.focus({preventScroll: true});
+  });
   search.addEventListener("focusout", () => {
     if (pointerDown) return;
     requestAnimationFrame(() => {
-      if (!inSearchControls(document.activeElement)) {
-        search.open = false;
-        clearTimeout(timer);
-        request?.abort();
-      }
+      if (!inSearchControls(document.activeElement)) dismissSearch();
     });
   });
 

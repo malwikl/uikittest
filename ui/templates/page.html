@@ -104,6 +104,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 {{end}}
 {{if .TouchIcon}}<link rel="apple-touch-icon" href="{{.TouchIcon}}">{{end}}
+<script src="/ui/overlay.js" defer></script>
 <script src="/ui/app.js" defer></script>
 <script src="/ui/dialog.js" defer></script>
 <script src="/ui/swipeout.js" defer></script>
@@ -111,7 +112,6 @@
 <script src="/ui/list.js" defer></script>
 <script src="/ui/list-components.js" defer></script>
 <script src="/ui/toolbar.js" defer></script>
-<script src="/ui/overlay.js" defer></script>
 {{if .Script}}<script src="{{.Script}}" defer></script>{{end}}
 {{range .Scripts}}<script src="{{.}}" defer></script>{{end}}
 </head><body {{if .Offline}}data-offline{{end}} {{if .OfflineHome}}data-offline-home{{end}} {{range $name, $value := .BodyData}}{{bodyData $name $value}} {{end}} {{if .Opaque}}class="opaque"{{else if .MoreTranslucent}}class="more-translucent"{{end}} {{if .Narrow}}data-layout="narrow"{{end}} {{if .CompactTitle}}data-title="compact"{{end}} {{if .HideTabLabels}}data-tab-labels-hidden{{end}} {{if .Compact}}data-density="compact"{{end}} {{if .Accent}}data-accent="{{.Accent}}"{{end}}>

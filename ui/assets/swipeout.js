@@ -131,13 +131,27 @@
       for (const node of record.addedNodes) enhance(node);
     }
   }).observe(document.body, {childList: true, subtree: true});
-  document.addEventListener("pointerdown", event => {
-    if (openRow && !openRow.contains(event.target)) setOpen(openRow);
-  });
-  document.addEventListener("keydown", event => {
-    if (event.defaultPrevented || event.key !== "Escape" || !openRow) return;
+  function dismissOutside(event) {
+    if (!openRow?.isConnected || event.target.closest("dialog[open]")) return;
     const row = openRow;
+    const panel = panels(row).find(panel => sideOf(panel) === row.dataset.swipeoutOpen);
+    if (panel?.contains(event.target)) return;
+    const focused = document.activeElement;
+    event.preventDefault();
+    event.stopImmediatePropagation();
     setOpen(row);
-    row.querySelector("[data-swipeout-fallback]")?.focus();
+    if (focused === document.body || panel?.contains(focused)) {
+      row.querySelector("[data-swipeout-fallback]")?.focus({preventScroll: true});
+    }
+  }
+  window.addEventListener("click", dismissOutside, true);
+  window.addEventListener("auxclick", dismissOutside, true);
+  document.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.key !== "Escape" || !openRow ||
+        event.target.closest("dialog[open]")) return;
+    const row = openRow;
+    event.preventDefault();
+    setOpen(row);
+    row.querySelector("[data-swipeout-fallback]")?.focus({preventScroll: true});
   });
 })();

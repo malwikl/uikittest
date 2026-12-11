@@ -107,9 +107,14 @@
 
   // Keep the menu open through pointer-up so the dismissal click can be
   // consumed before row handlers, delegated navigation or native activation.
+  function activeOverlay(target) {
+    const dialog = target.closest("dialog[open]");
+    return openOverlays.findLast(overlay => isOpen(overlay) &&
+      overlay.disclosure.closest("dialog[open]") === dialog);
+  }
   function dismissOutside(event) {
-    const overlay = openOverlays.findLast(isOpen);
-    if (!overlay || event.target.closest("dialog[open]") || overlay.disclosure.contains(event.target)) return;
+    const overlay = activeOverlay(event.target);
+    if (!overlay || overlay.disclosure.contains(event.target)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     close(overlay);
@@ -118,10 +123,11 @@
   addEventListener("click", dismissOutside, true);
   addEventListener("auxclick", dismissOutside, true);
   addEventListener("keydown", event => {
-    if (event.key !== "Escape" || event.defaultPrevented || event.target.closest("dialog[open]")) return;
-    const overlay = openOverlays.findLast(isOpen);
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    const overlay = activeOverlay(event.target);
     if (!overlay) return;
     event.preventDefault();
+    event.stopImmediatePropagation();
     close(overlay);
     overlay.trigger.focus({preventScroll: true});
   }, true);
